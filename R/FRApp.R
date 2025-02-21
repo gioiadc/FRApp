@@ -192,10 +192,6 @@ FRApp <- function(...) {
   server <- function(input, output, session) {
     rv <- reactiveValues()
 
-    observe({
-      print(str(rv$fitList))
-    })
-
     observeEvent(input$data, {
       file <- input$data
       req(file)
@@ -550,10 +546,10 @@ FRApp <- function(...) {
     observeEvent(input$savefit.click, {
       req(fit())
       if (rv$modelname == " ") {
-        showModal(modalDialog(paste0("The name of the model is missing"), easyClose = TRUE, footer = NULL))
+        showModal(modalDialog(paste0("Model name is missing"), easyClose = TRUE, footer = NULL))
       }else{
       if (rv$modelname %in% names(rv$fitList)) {
-        showModal(modalDialog(paste0("Duplicated name, change the name of the model"), easyClose = TRUE, footer = NULL))
+        showModal(modalDialog(paste0("Duplicated model name, change the name of the model"), easyClose = TRUE, footer = NULL))
       } else {
         rv$counter <- rv$counter + 1
         rv$fitList[[rv$counter]] <<- fit()
@@ -612,7 +608,6 @@ FRApp <- function(...) {
         pdf(file, paper = "a4")
         textplot(capture.output(summary(fitListSel)), valign = "top", fixed.width = F, cex = 0.7)
         textplot(capture.output(intervals(fitListSel)), valign = "top", fixed.width = F, cex = 0.7)
-        par(mfrow = c(1, 2))
         print(plotRes)
         print(plotQQ)
         dev.off()
