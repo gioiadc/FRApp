@@ -7,37 +7,82 @@
 FRApp(...)
 }
 \arguments{
-\item{...}{shinyApp function options}
+\item{...}{Additional options passed to the Shiny
+application, such as \code{launch.browser},
+\code{port}, or \code{host}.}
 }
 \value{
-A list of objects that defines the Shiny app.
-
-None
+An object of class \code{shiny.appobj}
+representing the Shiny application.
+When run interactively, the application provides
+an interface for fitting nonlinear mixed-effects models.
 }
 \description{
 A Shiny app to fit the nonlinear mixed effects model to FRAP data. By default,
 R opens the Shiny app in the default browser.
 }
 \details{
-FRApp is shiny app that provides a user-friendly interactive interface to
-streamline the data analysis derived by fitting nonlinear mixed-effects
-regression models with an asymptotic exponential functional relationship
-on data with a hierarchical structure.
+FRApp is a Shiny application providing a user-friendly
+interface for fitting nonlinear mixed-effects regression
+models based on an asymptotic exponential function to
+fluorescence recovery after photobleaching (FRAP) data
+with a hierarchical structure.
 
-The application accepts the csv files format. By default, it uses the
-semicolon as the field separator and the period as the decimal separator,
-but you can select different separators from the drop-down menu.
+The application accepts CSV files. By default, the field
+separator is a semicolon and the decimal separator is
+a period. Both can be changed through the interface.
+The first row must contain the variable names.
 
-The first line of the file must contain the variable names.
-The Browse button allows you to load your own data file to be analyzed.
+Up to three nested hierarchical levels can be specified.
+A level may be selected without assigning random effects
+(ID only). Such levels contribute to the construction
+of nested grouping identifiers but are not included
+in the random-effects structure.
+At least one level must include random effects.
 
-Via the application you can: estimate and compare exponential mixed-effects
-models; print a model report; export the data and the model corresponding
-objects.
+Experimental conditions can interact with fixed effects,
+random effects and residual variance functions.
 
-The vignette describes how to reproduce the analysis presented in
-Di Credico, G., Pelucchi, S., Pauli, F. et al. in Scientific Report
-15, 5790 (2025) \url{doi:10.1038/s41598-025-87154-w}
+The application supports constant and non-constant
+residual variance structures, as well as discrete
+autoregressive correlation structures.
+Autoregressive correlation is defined on observations
+ordered by time within each innermost series, rather
+than on the actual elapsed time between observations.
+
+Model results include the hierarchical structure,
+fixed-effect estimates, random-effect standard deviations,
+residual variance and correlation parameters, confidence
+intervals when available, and model fit criteria.
+
+Estimated recovery curves are obtained from fixed-effects
+predictions, with random effects set to zero.
+These curves do not represent marginal predictions
+averaged over the random-effects distribution.
+
+Diagnostic plots include normalized residuals versus
+conditional fitted values and a normal Q-Q plot.
+
+Fitted models can be stored in a model list.
+AIC and BIC comparisons should be restricted to models
+fitted to the same response and observations using
+comparable likelihoods.
+
+The application provides downloadable PDF model reports
+and RData files containing fitted model objects,
+augmented data, predictions, residuals, random effects
+and additional model information.
+
+The dataAug and modelResults objects retain the original observation order,
+even when observations are internally reordered during model fitting
+to account for temporal dependence. The resid object also follows the
+original observation order. The pred and raneff objects retain the
+native output structure returned by nlme.
+
+The vignette describes how to reproduce the analysis
+presented in Di Credico, G., Pelucchi, S., Pauli, F.
+et al. Scientific Reports 15, 5790 (2025).
+\doi{10.1038/s41598-025-87154-w}
 }
 \examples{
 # Run the app

@@ -9,3 +9,5 @@ FRApp.Rproj
 README.Rmd
 inst/doc
 docs
+/doc/
+/Meta/

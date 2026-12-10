@@ -44,7 +44,7 @@ The autocorrelation structure over time can also be modeled by an
 autoregressive model.
 
 
-## Installating the app
+## Installing the app
 
 To install FRApp, you can use the following command
   
@@ -57,9 +57,9 @@ Load the library with the command
 library("FRApp")
 ```
 
-You must execute this command every time you restart Rstudio.
+You must execute this command every time you restart RStudio.
 
-## Data Organization and preprocessing
+## Data organization and preprocessing
 
 Users need to check that their data comply with a suitable structure for the analysis. 
 FRApp expects hierarchical data organized with grouping levels that uniquely 
@@ -77,7 +77,7 @@ in R using the following code:
 data(FRAPdata)
 ```
 
-The function \texttt{head} prints the first six lines of the dataset.
+The function `head()` prints the first six lines of the dataset.
 
 ```{r}
 head(FRAPdata)
@@ -94,8 +94,7 @@ identifies uniquely each spine.
 
 Please note that using this naming convention, spines can be identified only 
 specifying the complete hierarchical structure, i.e. culture/neuron/spine.
-Therefore, if you want to fit a model including random effects at spine level only,
-you have to assign a unique name to each spine, otherwise they will not be uniquely identified.
+To fit a model including random effects at the spine level only, select all three hierarchical levels but assign random effects only to the spine level. The culture and neuron levels are then used for identification only (ID only), ensuring that each spine is uniquely identified.
 
 When data are ready, they can be exported in a csv file format. Make sure that the first line of the csv file contains variable names and take note of the field and decimal separators, to allow for a proper upload of the dataset for the analysis.
 
@@ -132,9 +131,9 @@ The *Browse…* button allows you to load your own data file to be analyzed. Che
 
 Please, double-check variable types:
 
-- the response variable must be numeric (num)
+- the response variable must be numeric (integer or double) and contain only finite values
 
-- the explanatory variable, e.g. time, can be either integer (int) or numeric (num). 
+- the explanatory variable, e.g. time, must also be numeric (integer or double) and contain only finite values. 
 
 For response and explanatory variables, *factor* variable type is not allowed.
 
@@ -150,7 +149,7 @@ In the case of the example data, the response variable y, the fluorescence inten
 
 The following list highlights the main characteristics of an exponential mixed-effects model that can be implemented in FRApp and within our FRAP example.
 
-Model fitting is perfomed with the <tt>`nlme`</tt> function.
+Model fitting is performed with the `nlme::nlme()` function using maximum likelihood (ML).
 
 **Fixed effects**<br/>
 For each unit, the response variable $y$ is modeled through an asymptotic regression function on time $t$, that is,
@@ -163,9 +162,9 @@ This asymptotic function is characterized by three parameters: $R0$, the respons
 
 
 **Random effects**<br/>
-Mixed-effects models combine fixed effects describing the population mean and random effects accounting for variation among groups. When the data show a nested structure, the hierarchy can be easily handled specifying random effects for each level of the hierarchy. In the FRApp, random effects are assumed to be independent and normally distributed.<br/>
+Mixed-effects models combine fixed effects describing the systematic component of the model and random effects accounting for variation among groups. When the data show a nested structure, the hierarchy can be easily handled specifying random effects for each level of the hierarchy. In the FRApp, random effects are assumed to be independent and normally distributed.<br/>
 
-- FRApp: Choose the hierarchical structure levels, starting with the highest level. You can specify up to three hierarchical levels. For each specified hierarchical level, you must select at least one random effect. 
+- FRApp: Choose the hierarchical structure levels, starting with the highest level. You can specify up to three hierarchical levels. A selected hierarchical level may have no random effects (ID only). Such a level contributes to the nested grouping identifiers but is not included in the random-effects structure. At least one level must include random effects. 
 There is no a priori rule for constructing the random effect structure. You can begin by defining a structure that best captures the expected variability between groups. Alternatively, you can fit the initial model with all possible random effects and adjust it by removing unnecessary random effects, i.e. those with variability almost close to zero.
 <br/>
 
@@ -173,22 +172,29 @@ There is no a priori rule for constructing the random effect structure. You can 
 
 
 **Variance and temporal dependence**<br/>
-When model residuals, which are the difference between fitted and observed values, show a non constant behavior, several variance functions can be evaluated to account for their heteroscedasticity. The temporal dependence among data can be also modeled by introducing an autoregressive (AR) additional step.<br/>
+When model residuals, which are the difference between observed and fitted values, show non-constant variability, several variance functions can be evaluated to account for their heteroscedasticity. The temporal dependence among data can be also modeled by introducing an autoregressive (AR) additional step.<br/>
 
-- FRApp: Select the variance function from the drop-down menu. The variance section allows you to specify different variance functions to model the heteroscedasticity of the error term. The default function is *Constant*, which represents the assumption of constant error variance. The temporal dependence section allows you to select the order of the AR model on the error term. The default value is 0, which corresponds to the uncorrelated errors structure.<br/>
+- FRApp: Select the variance function from the drop-down menu. The variance section allows you to specify different variance functions to model the heteroscedasticity of the error term. The default function is *Constant*, which represents the assumption of constant error variance. Available variance functions are *Constant*, *Power*, *ConstantPower* and *Exponential*. The temporal dependence section allows you to select the order of the AR model on the error term. The default value is 0, which corresponds to uncorrelated errors. When AR is selected, observations are ordered by time within each innermost series, and time values must be unique within that series. The AR structure is discrete: correlation depends on observation lags rather than actual elapsed time. This distinction should be considered when observation times are irregular.<br/>
 
 - Example data: Through visual inspection of the residuals, we detected heteroscedasticity, which we modeled with a non-constant variance function. Our example data were recorded over time, so we anticipated the presence of temporal dependence among the data.
 
 **Interactions**<br/>
-Interactions with an experimental condition can be included with different model components: random effects, fixed effects, and the variance structure. Interactions allow to estimate specific effects for each experimental condition.<br/>
+Interactions with an experimental condition can be included with different model components: random effects, fixed effects, and the variance structure. Interactions allow condition-specific fixed effects, random-effect variability or residual variance parameters to be modeled.<br/>
 
-- FRApp: Select the variable representing the experimental condition from the drop-down menu and choose the interaction to be included in the model.<br/>
+- FRApp: Select the variable representing the experimental condition from the drop-down menu and choose the interactions to be included in the model. The condition must be categorical, with at least two observed levels; use non-numeric category labels. Fixed-effect interactions use treatment contrasts, with coefficients representing differences from the reference condition on the parameter scale.<br/>
 
 - Example data: The experimental condition, here indicated as genetic.id, was the main effect of interest in the data analyzed in the paper.
 
-It's advisable to move from simplest structures towards greater model complexity by exploring model diagnostics including residual plots, random effects normality, and serial correlation.
+It is advisable to move from simpler structures towards greater model complexity by exploring model diagnostics, including residual plots and, where appropriate, additional checks of random effects and serial correlation.
 
-You can save models for model comparison. Saved models must have different names. When multiple models are saved, the table at the bottom of the page displays comparisons among saved models as based on AIC, BIC, and likelihood ratio tests.
+**Model results and diagnostics**<br/>
+After fitting, FRApp displays the hierarchy, random-effect standard deviations, fixed-effect estimates, standard errors and p-values, residual variance and correlation parameters, model fit criteria and approximate 95% confidence intervals when available. Missing confidence limits should not be interpreted as zero-width intervals. The full technical summary is also available.
+
+Estimated recovery curves are obtained with `predict(..., level = 0)`, setting random effects to zero. A single curve is shown when there are no fixed-effect interactions with the experimental condition; otherwise, one curve is shown for each condition.
+
+The diagnostic plots show normalized residuals versus conditional fitted values and a normal Q-Q plot of normalized residuals. Both quantities are evaluated at the innermost fitted random-effects level.
+
+You can save models for model comparison. Saved models must have different names. When multiple models are saved, the table at the bottom of the page displays the number of estimated parameters, AIC, BIC and log-likelihood. Meaningful comparisons require models fitted to the same response and observations using comparable likelihoods; users should verify these conditions before comparing models.
 
 The *Reset model list* button allows you to delete the saved models from the list.
 
@@ -196,24 +202,35 @@ The *Reset model list* button allows you to delete the saved models from the lis
 
 From the drop-down menu in the Download section, you can select a saved model from the list and download a report and some model's objects.
 
-You can download the model report using the *Download report* button. It includes the output shown in the app after model fitting, i.e. model summary, diagnostic plots (scatterplot of residuals vs. estimated values and quantile-quantile plot of the residuals), and the approximate 95% confidence intervals.
+You can download the model report using the *Report* button. It includes the model specification, structured model results, approximate 95% confidence intervals when available, estimated recovery curves, diagnostic plots, full technical summary, fitting warnings and software information. The report uses the same diagnostic quantities as the application.
 
+The *RData* button allows you to export an RData file containing eight objects:
 
-The *Download RData* button allows you to export an RData file containing six objects:
+- `dataAug`: the original dataset augmented with nested grouping identifiers;
+- `fit`: the fitted nonlinear mixed-effects model;
+- `pred`: predictions returned by `predict.nlme()` at levels 0 through the innermost fitted random-effects level;
+- `CI`: approximate 95% confidence intervals, or the estimation error if they are unavailable;
+- `resid`: response residuals in the original observation order;
+- `raneff`: estimated random effects at the fitted hierarchical levels;
+- `modelResults`: augmented data with population-level and conditional fitted values and response, Pearson and normalized residuals;
+- `modelInfo`: model name, hierarchy, session information, fitting order and model fit criteria.
 
-- data: the dataset in the format used for the analysis
+The dataAug and modelResults objects retain the original observation order, even when observations are internally reordered during model fitting to account for temporal dependence. The resid object also follows the original observation order. The pred and raneff objects retain the native output structure returned by nlme.
 
-- fit: the output of the estimated model
+You can open the RData file in RStudio and use the included objects for further analysis, for example, the estimated random effects can be visualized at each
+hierarchical level using the `ranef()` function:
 
-- pred: the values estimated by the model
+```{r, eval=FALSE}
+library(nlme)
 
-- CI: the approximate 95% confidence intervals of the parameters of interest
+# Load the exported model
+load("FRAppRData.RData")
 
-- resid: the residuals of the model
-
-- raneff: the random effects available at the different hierarchical levels.
-
-You can open the Rdata file with RStudio, and use the included objects to create further plots including curves estimated at the different hierarchical levels (using the pred object), plots of residuals (with resid) or random effects (with raneff).
+# Plot random effects at each fitted hierarchical level
+for (i in seq_len(ncol(fit$groups))) {
+  print(plot(ranef(fit, level = i)))
+}
+```
 
 
 ## FRAP example data analysis
@@ -226,10 +243,10 @@ At the end of the estimation process, we obtain:
 
 -  a model summary that includes parameter estimates and model information;
 
-- a scatterplot of residuals vs. estimated values and a quantile-quantile plot of the residuals, useful to assess model diagnostics. In the scatterplot, residuals should exhibit randomness, spreading approximately evenly across the range of predicted values.
-In the quantile-quantile plot, a diagonal line suggests that the residuals are normally distributed;
+- a scatterplot of normalized residuals vs. conditional fitted values and a normal Q-Q plot of normalized residuals, useful to assess model diagnostics. In the scatterplot, residuals should exhibit randomness, spreading approximately evenly across the range of predicted values.
+In the quantile-quantile plot, points lying approximately along the reference line suggest that the residuals are approximately normally distributed;
 
-- the approximate 95% confidence intervals of the parameters of interest.
+- the approximate 95% confidence intervals of the parameters of interest, when available, and an estimated recovery curve.
 
 We save this model as "Model 1" with the button *Add to model list*.
 
@@ -241,7 +258,7 @@ We save this model as "Model 1" with the button *Add to model list*.
 **Model 2.** We update the random effect structure by fitting a model with the final random effects structure selected in the paper: three random effects at culture and spine levels and one random effect on the R0 parameter at the neuron level.<br/> 
 We save this model as "Model 2" with the button *Add to model list*.
 
-Under the confidence intervals, a table showing AIC, BIC, and likelihood ratio test criteria appears. According to the showed criteria, Model 2 outperforms Model 1.
+The model comparison table displays AIC, BIC and log-likelihood. In the original example analysis, Model 2 outperforms Model 1 according to the comparison criteria.
 However, the residuals plot shows the presence of heteroscedasticity.
 
 <center>
@@ -251,13 +268,13 @@ However, the residuals plot shows the presence of heteroscedasticity.
 
 **Model 3.** We fit the final model selected in the paper, by choosing the exponential function on the variance interacting with the experimental condition, and by adding an AR model of order one.<br/>
 We save this model with the name "Model 3" by pressing the *Add to model list* button.
-According to the criteria in the comparison table, Model 3 outperforms Model 2.
+In the original example analysis, Model 3 outperforms Model 2 according to the comparison criteria.
 
 <center>
 ![FRApp front page: Model 3](../man/figures/FRApp6.png){width=90%}
 </center>
 
-We download the Model 3 report using the *Download report* button. 
+We download the Model 3 report using the *Report* button. 
 
 
 ## References
