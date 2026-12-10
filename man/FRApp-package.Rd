@@ -18,5 +18,10 @@ Useful links:
 \author{
 \strong{Maintainer}: Gioia Di Credico \email{gioia.dicredico@deams.units.it} (\href{https://orcid.org/0000-0001-7502-4160}{ORCID}) [copyright holder]
 
+Authors:
+\itemize{
+  \item Gioia Di Credico \email{gioia.dicredico@deams.units.it} (\href{https://orcid.org/0000-0001-7502-4160}{ORCID}) [copyright holder]
+}
+
 }
 \keyword{internal}
