@@ -1,0 +1,10 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^doc$
+^Meta$
+^LICENSE\.md$
+^README\.Rmd$
+^README\.html$
+^_pkgdown\.yml$
+^cran-comments\.md$
+^revdep$

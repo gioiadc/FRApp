@@ -1,12 +1,10 @@
 .Rproj.user
 .Rhistory
-.Rbuildignore
 .Rdata
 .httr-oauth
 .DS_Store
 .quarto
 FRApp.Rproj
-README.Rmd
 inst/doc
 docs
 /doc/
